@@ -1,0 +1,32 @@
+# All the knobs in one place. Change a value here, re-run the backtest, compare.
+
+data:
+  raw_dir: data/raw
+  # football-data.co.uk division codes. E0 = Premier League, E1 = Championship.
+  # Others: SP1 La Liga, D1 Bundesliga, I1 Serie A, F1 Ligue 1.
+  divisions: [E0, E1]
+  first_season: 2005        # 2005 means the 2005/06 season
+  last_season: 2026         # 2026 means the 2026/27 season
+
+model:
+  half_life_days: 365       # a match this old counts half as much as one played today
+  ridge: 1.0                # how hard team ratings are pulled toward their prior (higher = more cautious)
+  new_team_prior: -0.25     # starting attack/defence rating for promoted teams (0 = league average)
+  train_days: 1460          # only train on the last N days of matches (4 seasons)
+
+backtest:
+  division: E0
+  start: "2015-08-01"
+  refit_days: 7             # refit the model every N days, using only matches before that date
+  bankroll: 1000
+  min_edge: 0.03            # only bet when model expected value beats the price by this much
+  max_edge: 0.50            # ignore "edges" this big, they are almost always model errors
+  kelly_fraction: 0.25      # bet a quarter of what full Kelly suggests
+  max_stake_pct: 0.02       # never stake more than 2% of bankroll on one bet
+  markets: [1x2, ou25]
+
+kalshi:
+  env: demo                 # demo or prod. Stay on demo until the backtest earns it.
+  series: [KXEPLGAME]       # match-winner series. KXEPLTOTAL = totals, KXEPLBTTS = both teams to score
+  fee_rate: 0.07            # taker fee = fee_rate * price * (1 - price) per contract. CHECK the current schedule.
+  max_order_dollars: 25     # hard cap per order, enforced in code

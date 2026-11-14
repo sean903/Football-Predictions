@@ -1,0 +1,24 @@
+# Downloads the latest match data and commits it to data/raw, so the repo
+# (and any Claude session working on it) always has current results and odds.
+name: refresh-data
+on:
+  schedule:
+    - cron: "0 6 * * 2,5"     # Tuesday and Friday, 06:00 UTC
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -e .
+      - run: python -m footy download
+      - run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add data/raw
+          git diff --cached --quiet || git commit -m "Refresh match data"
+          git push

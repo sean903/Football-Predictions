@@ -1,0 +1,20 @@
+[project]
+name = "footy"
+version = "0.1.0"
+description = "Football (soccer) prediction, backtesting and Kalshi trading toolkit"
+requires-python = ">=3.10"
+dependencies = ["pandas>=2.0", "numpy", "scipy", "requests", "pyyaml", "cryptography"]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "tests"]
